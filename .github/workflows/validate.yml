@@ -1,0 +1,28 @@
+name: Validate Manifests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  kustomize-build:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        overlay: [dev, staging, prod]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up kustomize
+        run: |
+          curl -s "https://raw.githubusercontent.com/kubernetes-sigs/kustomize/master/hack/install_kustomize.sh" | bash
+          sudo mv kustomize /usr/local/bin/
+
+      - name: Build overlay
+        run: kustomize build apps/sample-app/overlays/${{ matrix.overlay }} > /tmp/${{ matrix.overlay }}.yaml
+
+      - name: Validate with kubeconform
+        uses: docker://ghcr.io/yannh/kubeconform:latest
+        with:
+          args: -strict -summary /tmp/${{ matrix.overlay }}.yaml
