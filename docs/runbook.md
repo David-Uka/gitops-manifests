@@ -14,3 +14,21 @@ for anything deploy-related, or the ArgoCD UI for sync/health state.
 | Need to add/change a new environment | Copy an existing overlay under `apps/sample-app/overlays/`, add matching ArgoCD `Application` under `argocd/apps/`, add it to `argocd/app-of-apps.yaml` | Keep `namespace:` unique per env |
 | Bootstrapping ArgoCD on a fresh cluster | Follow "Bootstrap ArgoCD" section in `README.md` | |
 | Rotating/adding a secret the app needs | Not yet supported — no secrets management is wired up in this repo yet (tracked separately, likely External Secrets Operator + SSM Parameter Store) | Don't hand-roll a Secret manifest into git in the meantime |
+
+## Bad rollout containment
+
+- **Rollout strategy**: `Deployment.spec.strategy` is `RollingUpdate` with
+  `maxUnavailable: 0, maxSurge: 1` — a bad rollout won't take down existing
+  healthy pods until the new ones pass readiness. Combined with the readiness
+  probe, a crash-looping new version stalls the rollout instead of replacing
+  the whole fleet.
+- **PodDisruptionBudget**: `maxUnavailable: 1` on `sample-app` protects
+  against voluntary disruptions (node drains, cluster-autoscaler, manual
+  `kubectl delete`) stacking with an in-progress bad rollout and taking out
+  every pod at once. In `dev` (1 replica) this still allows full disruption
+  when the single pod is intentionally evicted — that's expected there.
+- **Not yet wired**: the `PodCrashLooping` alert (in `cluster-observability`)
+  doesn't yet carry a `runbook_url` annotation pointing back here, and there's
+  no automated rollback (no Argo Rollouts analysis step) — today, detection
+  is automatic but response is still a human reading this doc. Out of scope
+  for this repo/PR; tracked separately.

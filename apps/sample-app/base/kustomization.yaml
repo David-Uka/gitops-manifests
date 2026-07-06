@@ -5,3 +5,4 @@ resources:
   - service.yaml
   - hpa.yaml
   - networkpolicy.yaml
+  - pdb.yaml
