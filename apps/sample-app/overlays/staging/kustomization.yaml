@@ -15,5 +15,9 @@ patches:
         path: /spec/template/spec/containers/0/env/0/value
         value: staging
 images:
+  # Pinned to an immutable sha- tag, never a floating name (dev/staging/prod).
+  # CI (ci.yml's bump-dev-overlay job, or promote.yml for staging/prod) is the only
+  # thing that should change this value, via `kustomize edit set image`.
+  # Placeholder below until the first successful CI run pins a real digest.
   - name: ghcr.io/david-uka/sample-app
-    newTag: staging
+    newTag: sha-0000000
