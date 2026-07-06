@@ -1,0 +1,21 @@
+# OS / editor cruft
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# kustomize local build output
+*.rendered.yaml
+kustomize-build-output/
+
+# kubeconfigs / local cluster access — never commit these
+kubeconfig*
+*.kubeconfig
+
+# anything that looks like a secret, in case someone hand-drops one in
+*.pem
+*.key
+secrets.yaml
+*.secret.yaml
+.env
