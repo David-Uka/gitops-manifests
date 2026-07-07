@@ -21,4 +21,4 @@ patches:
 images:
 - name: ghcr.io/david-uka/sample-app
   newName: ghcr.io/david-uka/sample-app
-  newTag: sha-54f8a2e
+  newTag: sha-fe7a1e4
