@@ -2,22 +2,23 @@ apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: sample-app-dev
 resources:
-  - ../../base
+- ../../base
 patches:
-  - target:
-      kind: Deployment
-      name: sample-app
-    patch: |-
-      - op: replace
-        path: /spec/replicas
-        value: 1
-      - op: replace
-        path: /spec/template/spec/containers/0/env/0/value
-        value: dev
-images:
+- patch: |-
+    - op: replace
+      path: /spec/replicas
+      value: 1
+    - op: replace
+      path: /spec/template/spec/containers/0/env/0/value
+      value: dev
+  target:
+    kind: Deployment
+    name: sample-app
   # Pinned to an immutable sha- tag, never a floating name (dev/staging/prod).
   # CI (ci.yml's bump-dev-overlay job, or promote.yml for staging/prod) is the only
   # thing that should change this value, via `kustomize edit set image`.
   # Placeholder below until the first successful CI run pins a real digest.
-  - name: ghcr.io/david-uka/sample-app
-    newTag: sha-0000000
+images:
+- name: ghcr.io/david-uka/sample-app
+  newName: ghcr.io/david-uka/sample-app
+  newTag: sha-54f8a2e
